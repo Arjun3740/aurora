@@ -113,10 +113,15 @@
         }
     </style>
 </head>
+
 <body>
+
     <div class="calculator">
+
         <div class="display" id="display">0</div>
+
         <div class="buttons">
+
             <button class="clear" onclick="clearDisplay()">AC</button>
             <button class="delete" onclick="deleteLast()">DEL</button>
             <button class="operator" onclick="appendOperator('/')">÷</button>
@@ -140,119 +145,248 @@
             <button onclick="appendNumber('0')">0</button>
             <button onclick="appendNumber('.')">.</button>
             <button class="equals" onclick="calculate()">=</button>
+
         </div>
     </div>
 
     <script>
+
         let display = document.getElementById('display');
+
         let currentInput = '0';
         let previousInput = '';
         let operator = null;
         let shouldResetDisplay = false;
 
+        // This will store the complete expression shown to the user
+        let expression = '';
+
+
         function updateDisplay() {
-            display.textContent = currentInput;
+            display.textContent = expression || currentInput;
         }
 
+
         function appendNumber(num) {
+
             if (shouldResetDisplay) {
+
                 currentInput = num;
                 shouldResetDisplay = false;
+
+                // Start a new number after operator
+                expression += num;
+
             } else {
+
                 if (currentInput === '0' && num !== '.') {
+
                     currentInput = num;
+
+                    // Replace 0 in expression
+                    if (expression === '0') {
+                        expression = num;
+                    } else {
+                        expression += num;
+                    }
+
                 } else if (num === '.' && currentInput.includes('.')) {
+
                     return;
+
                 } else {
+
                     currentInput += num;
+                    expression += num;
                 }
             }
+
             updateDisplay();
         }
 
+
         function appendOperator(op) {
+
             if (currentInput === '') return;
-            
+
+            // If an operator already exists and user enters another operator,
+            // calculate the previous operation first.
             if (operator !== null && !shouldResetDisplay) {
                 calculate();
             }
-            
+
             previousInput = currentInput;
             operator = op;
+
             shouldResetDisplay = true;
+
+            // Add readable operator to expression
+            let displayOperator = op;
+
+            if (op === '*') displayOperator = ' × ';
+            if (op === '/') displayOperator = ' ÷ ';
+            if (op === '+') displayOperator = ' + ';
+            if (op === '-') displayOperator = ' − ';
+            if (op === '%') displayOperator = ' % ';
+
+            expression += displayOperator;
+
+            updateDisplay();
         }
 
+
         function calculate() {
-            if (operator === null || previousInput === '' || currentInput === '') return;
+
+            if (
+                operator === null ||
+                previousInput === '' ||
+                currentInput === ''
+            ) {
+                return;
+            }
 
             let result;
+
             const prev = parseFloat(previousInput);
             const current = parseFloat(currentInput);
 
+
             switch (operator) {
+
                 case '+':
                     result = prev + current;
                     break;
+
                 case '-':
                     result = prev - current;
                     break;
+
                 case '*':
                     result = prev * current;
                     break;
+
                 case '/':
                     result = current !== 0 ? prev / current : 'Error';
                     break;
+
                 case '%':
                     result = prev % current;
                     break;
+
                 default:
                     return;
             }
 
+
+            // Show only the final answer after =
             currentInput = result.toString();
+
             operator = null;
             previousInput = '';
+
             shouldResetDisplay = true;
+
+            expression = currentInput;
+
             updateDisplay();
         }
 
+
         function clearDisplay() {
+
             currentInput = '0';
             previousInput = '';
             operator = null;
+
             shouldResetDisplay = false;
+
+            expression = '0';
+
             updateDisplay();
         }
+
 
         function deleteLast() {
-            if (currentInput.length > 1) {
-                currentInput = currentInput.slice(0, -1);
-            } else {
-                currentInput = '0';
+
+            if (shouldResetDisplay) {
+                return;
             }
+
+            if (currentInput.length > 1) {
+
+                currentInput = currentInput.slice(0, -1);
+
+                expression = expression.slice(0, -1);
+
+            } else {
+
+                currentInput = '0';
+
+                // Remove last digit from expression
+                if (expression.length > 0) {
+                    expression = expression.slice(0, -1);
+                }
+
+                if (expression === '') {
+                    expression = '0';
+                }
+            }
+
             updateDisplay();
         }
 
+
         // Keyboard support
+
         document.addEventListener('keydown', (e) => {
-            if (e.key >= '0' && e.key <= '9') appendNumber(e.key);
-            if (e.key === '.') appendNumber('.');
-            if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+
+            if (e.key >= '0' && e.key <= '9') {
+                appendNumber(e.key);
+            }
+
+            if (e.key === '.') {
+                appendNumber('.');
+            }
+
+            if (
+                e.key === '+' ||
+                e.key === '-' ||
+                e.key === '*' ||
+                e.key === '/'
+            ) {
+
                 e.preventDefault();
+
                 appendOperator(e.key);
             }
-            if (e.key === 'Enter' || e.key === '=') {
+
+            if (e.key === '%') {
                 e.preventDefault();
+                appendOperator('%');
+            }
+
+            if (e.key === 'Enter' || e.key === '=') {
+
+                e.preventDefault();
+
                 calculate();
             }
+
             if (e.key === 'Backspace') {
+
                 e.preventDefault();
+
                 deleteLast();
             }
+
             if (e.key === 'Escape') {
+
                 clearDisplay();
             }
+
         });
+
     </script>
+
 </body>
 </html>
